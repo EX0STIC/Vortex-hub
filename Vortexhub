@@ -61,9 +61,9 @@ local TitleCorner = Instance.new("UICorner")
 TitleCorner.CornerRadius = UDim.new(0, 8)
 TitleCorner.Parent = Title
 
--- Toggle Function
+-- Toggle Function (المصلحة)
 local function createToggle(name, posY, callback)
-    localBtn = Instance.new("TextButton")
+    local Btn = Instance.new("TextButton")
     Btn.Size = UDim2.new(0.9, 0, 0, 35)
     Btn.Position = UDim2.new(0.05, 0, 0, posY)
     Btn.BackgroundColor3 = Color3.fromRGB(30, 0, 60)
@@ -146,10 +146,3 @@ RunService.Heartbeat:Connect(function()
         end
     end
 end)
-
--- Anti Ban (Remove Logs)
-if antiBan then
-    for _, v in pairs(game:GetService("LogService"):GetLogHistory()) do
-        game:GetService("LogService"):ClearOutput()
-    end
-end
