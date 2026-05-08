@@ -1,0 +1,155 @@
+-- Vortex Hub
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local localPlayer = Players.LocalPlayer
+
+-- Settings
+local aimbotEnabled = false
+local autoAttack = false
+local antiBan = false
+local uiVisible = false
+
+-- Create ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VortexHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game.CoreGui
+
+-- MENU Button
+local MenuButton = Instance.new("TextButton")
+MenuButton.Size = UDim2.new(0, 80, 0, 30)
+MenuButton.Position = UDim2.new(0, 10, 0.5, 0)
+MenuButton.BackgroundColor3 = Color3.fromRGB(20, 0, 40)
+MenuButton.TextColor3 = Color3.fromRGB(180, 0, 255)
+MenuButton.Text = "MENU"
+MenuButton.Font = Enum.Font.GothamBold
+MenuButton.TextSize = 16
+MenuButton.BorderSizePixel = 2
+MenuButton.BorderColor3 = Color3.fromRGB(180, 0, 255)
+MenuButton.Parent = ScreenGui
+
+local MenuCorner = Instance.new("UICorner")
+MenuCorner.CornerRadius = UDim.new(0, 6)
+MenuCorner.Parent = MenuButton
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 350)
+MainFrame.Position = UDim2.new(0, 100, 0.5, -175)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 0, 20)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(180, 0, 255)
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+local FrameCorner = Instance.new("UICorner")
+FrameCorner.CornerRadius = UDim.new(0, 8)
+FrameCorner.Parent = MainFrame
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(180, 0, 255)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Text = "⚡ Vortex Hub"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = Title
+
+-- Toggle Function
+local function createToggle(name, posY, callback)
+    localBtn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0.9, 0, 0, 35)
+    Btn.Position = UDim2.new(0.05, 0, 0, posY)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 0, 60)
+    Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Btn.Text = "OFF | " .. name
+    Btn.Font = Enum.Font.Gotham
+    Btn.TextSize = 14
+    Btn.BorderSizePixel = 1
+    Btn.BorderColor3 = Color3.fromRGB(180, 0, 255)
+    Btn.Parent = MainFrame
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Btn
+
+    local state = false
+    Btn.MouseButton1Click:Connect(function()
+        state = not state
+        if state then
+            Btn.Text = "ON  | " .. name
+            Btn.BackgroundColor3 = Color3.fromRGB(180, 0, 255)
+            Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            Btn.Text = "OFF | " .. name
+            Btn.BackgroundColor3 = Color3.fromRGB(30, 0, 60)
+            Btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        end
+        callback(state)
+    end)
+end
+
+-- Buttons
+createToggle("Aimbot", 50, function(v) aimbotEnabled = v end)
+createToggle("Auto Attack", 95, function(v) autoAttack = v end)
+createToggle("Anti Ban", 140, function(v) antiBan = v end)
+
+-- Menu Toggle
+MenuButton.MouseButton1Click:Connect(function()
+    uiVisible = not uiVisible
+    MainFrame.Visible = uiVisible
+end)
+
+-- Aimbot Logic
+UserInputService.InputBegan:Connect(function(input)
+    if aimbotEnabled and input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local nearestEnemy = nil
+        local shortestDist = math.huge
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= localPlayer and player.Character then
+                local dist = (player.Character.PrimaryPart.Position - 
+                localPlayer.Character.PrimaryPart.Position).Magnitude
+                if dist < shortestDist then
+                    shortestDist = dist
+                    nearestEnemy = player
+                end
+            end
+        end
+        if nearestEnemy then
+            localPlayer.Character.HumanoidRootPart.CFrame = 
+            CFrame.lookAt(localPlayer.Character.HumanoidRootPart.Position,
+            nearestEnemy.Character.PrimaryPart.Position)
+        end
+    end
+end)
+
+-- Auto Attack
+RunService.Heartbeat:Connect(function()
+    if autoAttack and localPlayer.Character then
+        local nearestEnemy = nil
+        local shortestDist = 20
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= localPlayer and player.Character then
+                local dist = (player.Character.PrimaryPart.Position - 
+                localPlayer.Character.PrimaryPart.Position).Magnitude
+                if dist < shortestDist then
+                    shortestDist = dist
+                    nearestEnemy = player
+                end
+            end
+        end
+    end
+end)
+
+-- Anti Ban (Remove Logs)
+if antiBan then
+    for _, v in pairs(game:GetService("LogService"):GetLogHistory()) do
+        game:GetService("LogService"):ClearOutput()
+    end
+end
